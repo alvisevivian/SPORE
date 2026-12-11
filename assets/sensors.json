@@ -1,0 +1,10 @@
+[
+  {"id":"SPORE-01","name":"Diploma Programme","site":"diploma","context":"education","battery":94,"signal":93},
+  {"id":"SPORE-02","name":"MYP School","site":"myp","context":"education","battery":87,"signal":89},
+  {"id":"SPORE-03","name":"The Hill","site":"hill","context":"outdoor","battery":92,"signal":96},
+  {"id":"SPORE-04","name":"Sports Area","site":"arena","context":"sports","battery":81,"signal":86},
+  {"id":"SPORE-05","name":"Welcome Center","site":"welcome","context":"roadside","battery":98,"signal":99},
+  {"id":"SPORE-06","name":"Boarding Houses","site":"boarding","context":"residential","battery":88,"signal":88},
+  {"id":"SPORE-07","name":"Student’s Forest","site":"forest","context":"green","battery":75,"signal":78},
+  {"id":"SPORE-08","name":"Central Campus","site":"university","context":"outdoor","battery":91,"signal":92}
+]

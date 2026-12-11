@@ -1,0 +1,38 @@
+{
+  "name": "spore-predictive-ai",
+  "version": "1.0.0",
+  "description": "H-FARM Campus environmental intelligence demo",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build && node scripts/pwa.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "tsc --noEmit --strict --target ES2022 contracts.ts && node --check app.js && node --check campus-map.js",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alvisevivian/SPORE.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/alvisevivian/SPORE/issues"
+  },
+  "homepage": "https://github.com/alvisevivian/SPORE#readme",
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.2.6",
+    "@fontsource-variable/space-grotesk": "5.2.10",
+    "lucide-static": "0.563.0",
+    "three": "0.179.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "typescript": "5.9.3",
+    "vite": "6.3.6"
+  },
+  "private": true
+}

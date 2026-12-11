@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: spore-predictive-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPORE_ORIGINS
+        value: https://alvisevivian.github.io
