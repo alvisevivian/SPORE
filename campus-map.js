@@ -106,8 +106,8 @@ function inside(x,z,ring) {
   return hit;
 }
 
-function create3D(container, features, options) {
-  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+function create3D(container, features, options, canvas, context) {
+  const renderer = new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.setClearColor(0xe4e7d8);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
   renderer.shadowMap.enabled = true;
@@ -464,7 +464,7 @@ function create3D(container, features, options) {
     clearFocus(){highlight.visible=false;dirty=true;},
     zoom(factor){transition(controls.target.clone(),camera.position.clone().sub(controls.target),clamp(camera.zoom*factor,.51,3.4));},
     quality(enabled){renderer.shadowMap.enabled=enabled;renderer.setPixelRatio(enabled?Math.min(window.devicePixelRatio||1,1.65):1);dirty=true;},
-    destroy(){active=false;resize.disconnect();controls.dispose();renderer.dispose();},
+    destroy(){active=false;resize.disconnect();controls.dispose();renderer.dispose();renderer.forceContextLoss();},
     get ready(){return painted&&!resizing;},
   };
 }
@@ -567,8 +567,11 @@ export function makeCampus(container,campus,options={}) {
   const config={extent:campus.spore.extent,interactive:true,...options};
   const features=localFeatures(campus);
   try {
-    if(new URLSearchParams(location.search).has('map2d')) return {...create2D(container,features,config),mode:'2D'};
-    const map=create3D(container,features,config);
+    const canvas=document.createElement('canvas');
+    const forced2D=new URLSearchParams(location.search).has('map2d');
+    const context=forced2D?null:canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+    if(!context)return Object.assign(create2D(container,features,config),{mode:'2D'});
+    const map=create3D(container,features,config,canvas,context);
     if(!options.interactive) {
       container.querySelector('canvas').style.pointerEvents='none';
     }

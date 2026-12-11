@@ -15,7 +15,7 @@ const CACHE='spore-${hash.digest('hex').slice(0,17)}';
 const files=${JSON.stringify(files)};
 const urls=files.map(file=>new URL(file,self.registration.scope).href);
 const index=new URL('index.html',self.registration.scope).href;
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(urls))));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload',credentials:'same-origin'}))))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('spore-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('fetch',event=>{
@@ -24,7 +24,7 @@ self.addEventListener('fetch',event=>{
   if(request.mode==='navigate'){
     event.respondWith(caches.open(CACHE).then(cache=>cache.match(index)).then(cached=>cached||fetch(request)));
   } else if(urls.includes(request.url)) {
-    event.respondWith(caches.open(CACHE).then(cache=>cache.match(request)).then(cached=>cached||fetch(request)));
+    event.respondWith(caches.open(CACHE).then(cache=>cache.match(request,{ignoreVary:true})).then(cached=>cached||fetch(request)));
   }
 });
 `;

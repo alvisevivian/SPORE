@@ -42,5 +42,5 @@ The generator produced 84,480 hourly sensor rows across eight profiles and 440 d
 | System architecture, simulation and ML | [Architecture and model](docs/architecture.md) |
 | Geography, sources, licence and approximations | [Campus reconstruction](docs/campus.md) |
 | FastAPI, future device integration and validation | [API and device contract](docs/api.md) |
-| Github Pages, Render and verification commands | [Deployment and testing](docs/deployment.md) |
+| GitHub Pages, Render and verification commands | [Deployment and testing](docs/deployment.md) |
 | Full calculated evaluation results | [Evaluation artifact](assets/metrics.json) |
