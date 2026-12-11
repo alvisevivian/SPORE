@@ -122,3 +122,55 @@ for(const [name,width,height] of [['tablet',768,1024],['mobile',390,844]]){
     await capture(page,`SPORE-${name}-dark.png`);
   });
 }
+
+test('resizing keeps navigation, campus controls and forecast labels usable',async({page})=>{
+  await page.goto('./#overview');
+  await page.locator('#active-sensor').selectOption({label:'Sports Area'});
+  const viewports=[
+    {width:1440,height:900},
+    {width:768,height:1024},
+    {width:520,height:820},
+    {width:320,height:680},
+    {width:844,height:390},
+    {width:1280,height:720},
+  ];
+  for(const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await expect.poll(()=>page.evaluate(()=>{
+      const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
+      const intersects=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+      const nav=bounds('.tabs');
+      const logo=bounds('.brand');
+      const actions=bounds('.top-actions');
+      const heading=bounds('.map-heading h2');
+      const controls=bounds('.map-top-actions');
+      const stage=bounds('.map-stage');
+      const canvas=document.querySelector('#map-canvas canvas');
+      const barsFit=[...document.querySelectorAll('.tabs a')].every(link=>{
+        const tab=link.getBoundingClientRect();
+        return tab.left>=nav.left-1&&tab.right<=nav.right+1&&!intersects(tab,logo)&&!intersects(tab,actions)
+          &&link.scrollWidth<=link.clientWidth+1;
+      });
+      return {
+        navigation:barsFit,
+        mapHeader:!intersects(heading,controls),
+        canvas:Math.abs(canvas.width-stage.width)<=2&&Math.abs(canvas.height-stage.height)<=2,
+        page:document.documentElement.scrollWidth<=window.innerWidth+1,
+      };
+    })).toEqual({navigation:true,mapHeader:true,canvas:true,page:true});
+    await expect(page.locator('#active-sensor')).toHaveValue('SPORE-04');
+  }
+
+  await page.getByRole('link',{name:'Forecast',exact:true}).click();
+  await page.getByLabel('Horizon').selectOption('1');
+  for(const {width,height} of [viewports[0],viewports[3],viewports[4]]) {
+    await page.setViewportSize({width,height});
+    await expect.poll(()=>page.locator('#forecast-chart svg').evaluate(svg=>{
+      const labels=[...svg.querySelectorAll('.chart-tick')].filter(label=>label.parentNode===svg&&+label.getAttribute('y')>svg.viewBox.baseVal.height-20);
+      return {
+        fits:Math.abs(svg.viewBox.baseVal.width-svg.parentElement.clientWidth)<=1,
+        readable:labels.every((label,index)=>!index||label.getBoundingClientRect().left>=labels[index-1].getBoundingClientRect().right),
+      };
+    })).toEqual({fits:true,readable:true});
+  }
+});

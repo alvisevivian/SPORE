@@ -1,5 +1,29 @@
 const number = new Intl.NumberFormat('en',{maximumFractionDigits:1});
 const svg = 'http://www.w3.org/2000/svg';
+const chartLayouts = new WeakMap();
+let resizeFrame;
+
+window.addEventListener('resize',()=>{
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame=requestAnimationFrame(()=>{
+    for(const chart of document.querySelectorAll('.chart')) {
+      if(chart.firstElementChild?.localName==='svg')chartLayouts.get(chart)?.();
+    }
+  });
+});
+
+function layoutChart(container,draw) {
+  let previousWidth=0;
+  const layout=()=>{
+    const width=container.clientWidth;
+    if(width<1||width===previousWidth)return;
+    previousWidth=width;
+    draw(width);
+  };
+  chartLayouts.set(container,layout);
+  layout();
+}
+
 function node(tag,attrs={},text) {
   const shape=document.createElementNS(svg,tag);
   Object.entries(attrs).forEach(([key,value])=>shape.setAttribute(key,value));
@@ -8,8 +32,12 @@ function node(tag,attrs={},text) {
 }
 
 export function timeChart(container, datasets, options={}) {
+  layoutChart(container,width=>drawTimeChart(container,datasets,options,width));
+}
+
+function drawTimeChart(container,datasets,options,w) {
   const {height=184, compact=false, now, ticks=5, interval, cursor, unit=''}=options;
-  const w=compact?312:680,h=height,left=compact?34:52,right=w-15,top=11,bottom=h-27;
+  const h=height,left=compact?38:48,right=w-16,top=11,bottom=h-27;
   const points=datasets.flatMap(item=>item.points).filter(point=>Number.isFinite(point[1]));
   const bands=interval?.flatMap(point=>[point[1],point[2]])??[];
   container.replaceChildren();
@@ -44,9 +72,16 @@ export function timeChart(container, datasets, options={}) {
   if(now!=null) svgNode.append(node('line',{x1:px(now),y1:top,x2:px(now),y2:bottom,class:'chart-now'}));
   if(cursor!=null&&cursor>=minX&&cursor<=maxX) svgNode.append(node('line',{x1:px(cursor),y1:top,x2:px(cursor),y2:bottom,class:'chart-cursor'}));
   const labels=options.labels??Array.from({length:compact?4:6},(_,index)=>[minX+(maxX-minX)*index/(compact?3:5),null]);
+  const labelGap=compact?32:42;
+  const end=px(labels.at(-1)[0]);
+  let prior=-Infinity;
   labels.forEach(([x,label],index)=>{
-    const anchor=index===0?'start':index===labels.length-1?'end':'middle';
-    svgNode.append(node('text',{x:px(x),y:bottom+17,'text-anchor':anchor,class:'chart-tick'},label??options.formatX?.(x)??number.format(x)));
+    const position=px(x);
+    const isFirst=index===0,isLast=index===labels.length-1;
+    if(!isFirst&&!isLast&&(position-prior<labelGap||end-position<labelGap))return;
+    const anchor=isFirst?'start':isLast?'end':'middle';
+    svgNode.append(node('text',{x:position,y:bottom+17,'text-anchor':anchor,class:'chart-tick'},label??options.formatX?.(x)??number.format(x)));
+    prior=position;
   });
   const tooltip=document.createElement('span');
   tooltip.className='chart-tooltip';
@@ -58,15 +93,20 @@ export function timeChart(container, datasets, options={}) {
     const t=minX+(plot-left)/(right-left)*(maxX-minX);
     const match=points.reduce((best,p)=>Math.abs(p[0]-t)<Math.abs(best[0]-t)?p:best,points[0]);
     tooltip.textContent=`${options.formatX?.(match[0])??number.format(match[0])} · ${number.format(match[1])} ${unit}`;
-    tooltip.style.left=`${Math.min(83,Math.max(7,(event.clientX-rect.left)/rect.width*100))}%`;
     tooltip.hidden=false;
+    const half=tooltip.offsetWidth/2;
+    tooltip.style.left=`${Math.max(half,Math.min(rect.width-half,event.clientX-rect.left))}px`;
   });
   svgNode.addEventListener('pointerleave',()=>{tooltip.hidden=true;});
   container.append(svgNode,tooltip);
 }
 
 export function scatterChart(container,samples) {
-  const w=575,h=240,lo=Math.min(...samples.flatMap(point=>[point.actual,point.predicted]))-1;
+  layoutChart(container,width=>drawScatterChart(container,samples,width));
+}
+
+function drawScatterChart(container,samples,w) {
+  const h=240,lo=Math.min(...samples.flatMap(point=>[point.actual,point.predicted]))-1;
   const hi=Math.max(...samples.flatMap(point=>[point.actual,point.predicted]))+1;
   const x=value=>45+(value-lo)/(hi-lo)*(w-65);
   const y=value=>h-34-(value-lo)/(hi-lo)*(h-49);

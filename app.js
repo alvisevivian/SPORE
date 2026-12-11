@@ -92,7 +92,7 @@ function header() {
     ${home?'':`<nav class="tabs" aria-label="Main navigation">${Object.entries(NAV).map(([key,[label,glyph]])=>`<a class="${route===key?'current':''}" ${route===key?'aria-current="page"':''} href="#${key}">${icon(glyph,15)}${label}</a>`).join('')}</nav>`}
     <div class="top-actions"><span class="data-badge"><span class="dot enabled"></span> Demo data</span>
     ${iconButton('theme',theme==='dark'?'Switch to light mode':'Switch to dark mode',theme==='dark'?'sun':'moon')}
-    ${home?'<a class="button secondary github-link" href="https://github.com/alvisevivian/SPORE" target="_blank" rel="noopener">GitHub '+icon('arrow-up-right',14)+'</a>':iconButton('info','How to use SPORE','circle-help')}</div></div></header>`;
+    ${home?'<a class="button secondary github-link" href="https://github.com/alvisevivian/SPORE" target="_blank" rel="noopener" aria-label="GitHub"><span>GitHub</span>'+icon('arrow-up-right',14)+'</a>':iconButton('info','How to use SPORE','circle-help')}</div></div></header>`;
 }
 function landing() {
   return `<main class="landing main-width"><section class="landing-layout">
