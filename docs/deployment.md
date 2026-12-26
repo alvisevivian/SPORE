@@ -31,3 +31,23 @@ npm run test:browser
 ```
 
 `SPORE_CHROMIUM` can select an installed Chromium binary. `SPORE_CAPTURE_DIR` saves browser screenshots. `SPORE_TEST_URL` points the suite at an existing HTTPS deployment instead of starting local servers. For PWA QA, inspect the manifest and verify the service worker controls the page, reload offline and run a scenario. Chromium’s installability audit is part of the browser suite. Native Add to Home Screen on an iPhone or iPad requires testing on a device with Safari.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| GitHub Pages opens a 404 | Confirm Pages uses GitHub Actions, the publish job completed and the project URL includes `/SPORE/`. Vite is built with that base path. |
+| A blank or stale page after deploy | Inspect the Console/Network panel for missing assets. Compare the deployed version after reloading; if necessary, clear site data for this demo only. |
+| App shows Browser model rather than Online backend | Check the configured HTTPS API origin, CORS and the JSON at `/api/health`. The backend must report `status: "ok"`, `synthetic: true` and the same model ID as the browser bundle. |
+| Backend fails when custom sensors are sent | Check request validation and size in [the API guide](api.md); do not remove bounds or send actual sensor credentials to the demo. |
+| Map displays the 2D view | Confirm WebGL support and hardware acceleration. Canvas fallback still supports the virtual network, so this is not by itself an inference failure. |
+| PWA cannot load offline | First load the production build online and check whether its service worker controls the page. A first visit without cached assets is not an offline installation. |
+
+### Release checklist
+
+1. Build on Node 22 and run the documented checks and browser suite.
+2. Confirm that the optional API and bundled model report compatible IDs; leave the API origin unset for a static-only release.
+3. Check GitHub Actions' verification and publish jobs separately. A commit existing on main is not proof that the Pages deployment completed.
+4. Open the public project URL and check the campus, forecast and AI Lab routes. In browser-only mode, verify predictions remain available with the optional API offline.
+
+For changes limited to documentation, the existing workflow still runs on main pushes; no change to hosting settings is required.
