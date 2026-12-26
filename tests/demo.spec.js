@@ -165,11 +165,15 @@ test('resizing keeps navigation, campus controls and forecast labels usable',asy
   await page.getByLabel('Horizon').selectOption('1');
   for(const {width,height} of [viewports[0],viewports[3],viewports[4]]) {
     await page.setViewportSize({width,height});
-    await expect.poll(()=>page.locator('#forecast-chart svg').evaluate(svg=>{
+    // Resizing redraws the SVG on requestAnimationFrame. Read the current
+    // DOM in one evaluation instead of holding a locator's stale SVG handle.
+    await expect.poll(()=>page.evaluate(()=>{
+      const svg=document.querySelector('#forecast-chart svg');
+      if(!svg||!svg.isConnected||!svg.parentElement) return {fits:false,readable:false};
       const labels=[...svg.querySelectorAll('.chart-tick')].filter(label=>label.parentNode===svg&&+label.getAttribute('y')>svg.viewBox.baseVal.height-20);
       return {
         fits:Math.abs(svg.viewBox.baseVal.width-svg.parentElement.clientWidth)<=1,
-        readable:labels.every((label,index)=>!index||label.getBoundingClientRect().left>=labels[index-1].getBoundingClientRect().right),
+        readable:labels.length>=2&&labels.every((label,index)=>!index||label.getBoundingClientRect().left>=labels[index-1].getBoundingClientRect().right),
       };
     })).toEqual({fits:true,readable:true});
   }
