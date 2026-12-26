@@ -74,7 +74,7 @@ This repository contains the predictive simulation and digital twin component of
 4. Compare the scenario and baseline at the same simulated hour, then select **Forecast** to view the predicted trend.
 5. In **AI Lab**, choose the same parameter and time horizon to see how the model performed on unseen synthetic data.
 
-The simulator offers a repeatable environment for examining cause-and-effect hypotheses without claiming that the scenario predicts actual campus pollution.
+The simulator offers a repeatable environment for examining cause-and-effect hypotheses without claiming that the scenario predicts actual campus pollution. Follow the [classroom experiment guide](docs/experiments.md) for controlled comparisons of traffic, occupancy and forecast quality.
 
 ## How it works
 
@@ -205,6 +205,8 @@ For the complete browser-testing setup, see [Deployment and testing](docs/deploy
 | [Campus reconstruction](docs/campus.md) | Geographic sources, coordinate system, approximations and map attribution. |
 | [API and device contract](docs/api.md) | Simulation endpoints, validated input limits and a proposed future physical-device protocol. |
 | [Deployment and testing](docs/deployment.md) | GitHub Pages, optional Render backend and verification instructions. |
+| [Evaluation report](docs/evaluation.md) | Selected models, holdout metrics and baseline comparison across all horizons. |
+| [Classroom experiments](docs/experiments.md) | Three guided investigations using the virtual network and AI Lab. |
 | [Evaluation artifact](assets/metrics.json) | Full calculated model results across targets and horizons. |
 
 ## Scope and next steps
