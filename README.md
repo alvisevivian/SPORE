@@ -30,6 +30,31 @@ SPORE Predictive AI is an independent educational demonstration set at H-FARM Ca
 
 This repository contains the predictive simulation and digital twin component of the larger SPORE project. It is not a live sensor dashboard. All measurements, weather, device states and scenarios are generated for the demonstration; no physical campus sensor data is used.
 
+## Live demo gallery
+
+<p align="center">
+  <a href="https://alvisevivian.github.io/SPORE/#overview">
+    <img src="docs/screenshots/overview.jpg" alt="SPORE campus overview showing the 3D campus, virtual sensor network and individual PM2.5 readings" width="100%">
+  </a>
+  <br>
+  <sub><b>Campus overview</b> · Interactive 3D digital twin and virtual environmental sensors.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://alvisevivian.github.io/SPORE/#forecast"><img src="docs/screenshots/forecast.jpg" alt="Environmental forecast with synthetic history, model predictions and uncertainty band" width="100%"></a>
+      <sub><b>Environmental forecast</b> · Compare predicted conditions and uncertainty.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://alvisevivian.github.io/SPORE/#lab"><img src="docs/screenshots/lab.jpg" alt="AI Lab showing held-out model evaluation, actual versus predicted PM2.5 and feature importance" width="100%"></a>
+      <sub><b>AI Lab</b> · Explore model performance and feature importance.</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>Screenshots captured from the live public demo. All displayed environmental data are synthetic.</sub>
+
 ## Explore the platform
 
 | Workspace | What you can do |
