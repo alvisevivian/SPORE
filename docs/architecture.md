@@ -13,7 +13,7 @@ The Vite frontend renders original Three.js meshes from a bundled geographic dat
 
 ## Synthetic signals
 
-Each UTC simulation hour starts at 1 January 2024. The fixed demo snapshot is 10 March 2025 at 12:00 UTC. The simulator combines annual and daily cycles, seeded multi-day drift, school-week occupancy, arrival and departure traffic, wind, rain and context-dependent effects. Wind and rain increase particle dispersion and reduce simulated particulate levels. Local position and context modulate traffic exposure and sensor variation, so moving a sensor changes readings. Indoor CO₂ responds to current and recent occupancy. Outdoor CO₂ has its own lower-amplitude simulated signal. Values are clipped to physically plausible teaching ranges. The app’s **Demo AQI** is a teaching index on a 0 to 500 scale. It scales the maximum of four particle and gas proxies using local breakpoints. It has no regulatory equivalence.
+The simulation clock counts UTC hours from 1 January 2024. The fixed demo snapshot is 10 March 2025 at 12:00 UTC. The simulator combines annual and daily cycles, seeded multi-day drift, school-week occupancy, arrival and departure traffic, wind, rain and context-dependent effects. Wind and rain increase particle dispersion and reduce simulated particulate levels. Local position and context modulate traffic exposure and sensor variation, so moving a sensor changes readings. Indoor CO₂ responds to current and recent occupancy. Outdoor CO₂ has its own lower-amplitude simulated signal. Values are clipped to physically plausible teaching ranges. The app’s **Demo AQI** is a teaching index on a 0 to 500 scale. It scales the maximum of four particle and gas proxies using local breakpoints. It has no regulatory equivalence.
 
 Heatmap values use inverse squared distance weighting. The denominator is floored at 100 m², and an opacity fade reduces visual confidence far from a virtual sensor. Disabled sensors and indoor sensors are excluded from outdoor layers. The heatmap is a qualitative baseline comparison and does not model atmospheric transport or intervention safety.
 
@@ -33,3 +33,31 @@ OPENBLAS_NUM_THREADS=2 python ml/train.py
 ```
 
 The generated `assets/training.csv` is excluded from Git. The app’s Training CSV export regenerates the same rows and weather drivers in a Web Worker. FastAPI exports the synthetic measurements as CSV. Status, battery and signal are deterministic simulated metadata. Browser settings and local state never modify the baseline training file.
+
+## Portable inference contract
+
+For each forecast at origin `t` and horizon `h`, both inference implementations construct the same ordered 48-element feature vector:
+
+| Block | Width | Source time |
+| --- | ---: | --- |
+| Current sensor targets | 8 | `t` |
+| Recent sensor targets | 8 | `t - 1` |
+| Daily sensor targets | 8 | `t - 24` |
+| Expected scenario drivers | 12 | `t + h` |
+| Earlier scenario drivers | 12 | `t + h - 3` |
+
+Target order is PM2.5, PM10, NO₂, ozone, CO₂, temperature, humidity and pressure. Driver order is defined by `FEATURE_NAMES` in [sim.mjs](../sim.mjs). Both time and location are inputs to deterministic generation; the future scenario drivers are not future measured observations.
+
+The trainer exports a tuple for each horizon and target in [model.json](../assets/model.json):
+
+```text
+[intercept, coefficients[48], interval_radius, lower_bound, upper_bound]
+```
+
+The runtime computes the dot product plus intercept, clips the result to the target bounds, and clips the lower and upper empirical interval endpoints separately. Demo AQI is derived from the eight-target result, not trained independently. A change to feature order, target order or the scaling transformation must be accompanied by updated model artifacts and browser/API parity tests.
+
+### Chronological evaluation boundary
+
+For each horizon, a target time must be strictly before the end of its train or validation window; the test origin starts at hour 9048. The 24-hour burn-in supplies lagged features for the first origin. The test sample count is therefore `8 × (1512 − h)` (11,904 at 24 hours). Standardization is fitted on training inputs only; LinearRegression and Ridge (alpha 24) are fitted there, and selection is by validation MAE per target. Persistence is a comparison baseline.
+
+The browser and API use the same coefficient artifacts rather than serializing scikit-learn models. See [training](../ml/train.py) and [browser inference](../sim.mjs).
