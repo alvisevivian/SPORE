@@ -11,6 +11,27 @@ The demo is centred on H-FARM Campus, Via Adriano Olivetti 1, 31056 Roncade (TV)
 
 `assets/campus.geojson` stores longitude and latitude in WGS84 and identifies each feature’s source. Local coordinates are easting `x` and southing `z`, in metres, relative to 12.4300° E and 45.5654° N. At this latitude the scene uses 78,016.2 m per degree longitude and 111,142.6 m per degree latitude. The approximation is suitable over the scene’s roughly 1.1 km width. North is up in top view and for the 2D fallback.
 
+## Working with campus coordinates
+
+Virtual sensor positions are represented in the local metre-based scene rather than directly as longitude/latitude. To convert a local point to WGS84, the API uses:
+
+```text
+longitude = 12.4300 + x / 78016.2
+latitude  = 45.5654 - z / 111142.6
+```
+
+The inverse transform uses the same fixed scale factors. Positive x points east and positive z points south; the signs matter when moving a virtual sensor. For example, a point 78.0162 m east and 111.1426 m north of the origin corresponds approximately to 12.4310° E, 45.5664° N (x = 78.0162, z = −111.1426). These are illustrative coordinates, not a sensor installation.
+
+When adapting the reconstruction, verify:
+
+- Known landmarks and the river remain in the correct relative positions.
+- Top view and the 2D fallback agree on north and on sensor locations.
+- Geographic source identifiers and attribution survive regeneration.
+- New locations remain inside the simulation bounds (x: −565 to 560 m, z: −320 to 278 m).
+- Changes to geographic geometry are not described as new environmental measurements.
+
+The sensor placement controls only modify the local virtual network. The rendered scene and heatmap are not a substitute for surveyed geometry, calibrated measurements or a dispersion model.
+
 ## Reliability by feature
 
 | Feature | Geographic basis | Architectural treatment |
