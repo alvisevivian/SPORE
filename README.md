@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icons/icon-192.png" width="100" alt="SPORE application icon">
+<img src="public/icons/spore.svg" width="100" alt="SPORE leaf-circuit logo">
 
 # SPORE
 

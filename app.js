@@ -85,7 +85,7 @@ function inspectCard(sensor) {
   </div>`;
 }
 function slug(){const value=location.hash.slice(1);return value==='home'||!Object.hasOwn(NAV,value)?'home':value;}
-function brand(){return `<a href="#home" class="brand" aria-label="SPORE home"><span class="brand-mark">${icon('sprout',23)}</span><span>SPORE<span class="brand-sub">PREDICTIVE AI</span></span></a>`;}
+function brand(){return `<a href="#home" class="brand" aria-label="SPORE home"><img class="brand-mark" src="${import.meta.env.BASE_URL}icons/spore.svg" alt="" width="37" height="37"><span>SPORE<span class="brand-sub">PREDICTIVE AI</span></span></a>`;}
 function header() {
   const home=route==='home';
   return `<header class="topbar"><div class="topbar-inner">${brand()}

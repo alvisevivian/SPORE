@@ -8,6 +8,8 @@ test('launches, enables 3D controls, selects a landmark and edits the virtual ne
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('./');
   await expect(page.getByRole('heading',{name:'See how campus air could change.'})).toBeVisible();
+  await expect(page.locator('.brand-mark')).toBeVisible();
+  await expect.poll(()=>page.locator('.brand-mark').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
   await page.locator('#landing-map canvas').waitFor();
   await capture(page,'SPORE-landing.png');
   await page.getByRole('link',{name:'Launch demo'}).click();

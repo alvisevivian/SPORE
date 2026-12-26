@@ -60,7 +60,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--accent);cursor:pointer
 .topbar{background:var(--card);border-bottom:1px solid var(--border)}
 .topbar-inner{width:min(1552px,100%);min-height:72px;margin:auto;padding:0 35px;display:flex;align-items:center;justify-content:space-between;gap:25px}
 .brand{display:inline-flex;align-items:center;gap:11px;flex-shrink:0;font:700 20px/1 var(--major);letter-spacing:-.7px}
-.brand-mark{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;background:#204936;color:#d9edae}
+.brand-mark{display:block;width:37px;height:37px;flex-shrink:0;border-radius:11px}
 .brand-sub{display:block;margin-top:3px;font:800 8px/1 var(--body);letter-spacing:1.23px;color:var(--faint)}
 .tabs{height:72px;display:flex;justify-content:center;align-items:center;gap:6px;min-width:0}
 .tabs a{display:flex;align-items:center;gap:7px;white-space:nowrap;border-radius:8px;padding:9px 10px;color:var(--muted);font-size:13px;font-weight:750}
